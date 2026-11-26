@@ -66,3 +66,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+# Local Firebase config
+.firebaserc
+
+# Flutter metadata
+.metadata
