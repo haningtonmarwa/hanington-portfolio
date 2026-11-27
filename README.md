@@ -6,21 +6,6 @@ A responsive, single-page Flutter portfolio with a Firestore-backed project gall
 
 1. The `Hanington Portfolio` Firebase project (`hanington-portfolio`) and its Web app (`1:686217275031:web:f63eb0793f3b062df96bd2`) are registered and linked to this directory. Enable **Email/Password** in Authentication, create your administrator account, and create a Firestore database. Deploying Cloud Functions requires a billing-enabled Firebase project.
 2. Sign in to Cloudinary with `haningtonmarwa@gmail.com` and create a **signed** upload preset for the portfolio. Restrict its allowed formats to JPG, JPEG, PNG, WebP, GIF, MP4, WebM, and MOV; set the maximum file size to 50 MB; and disable overwriting. Do not make the preset unsigned.
-3. Assign the `portfolioAdmin` custom claim to your Firebase Auth UID from a trusted environment. Do not put an Admin SDK service-account key in this website or its source control. For example, with `firebase-admin` installed and Application Default Credentials configured:
-
-   ```js
-   import { applicationDefault, initializeApp } from 'firebase-admin/app';
-   import { getAuth } from 'firebase-admin/auth';
-
-   initializeApp({ credential: applicationDefault() });
-   const auth = getAuth();
-   const uid = 'YOUR_ADMIN_USER_UID';
-   const user = await auth.getUser(uid);
-   await auth.setCustomUserClaims(uid, {
-     ...user.customClaims,
-     portfolioAdmin: true,
-   });
-   ```
 
 4. This directory is linked to `hanington-portfolio` in `.firebaserc`. Set the Cloudinary API secret as a Firebase Functions secret:
 
