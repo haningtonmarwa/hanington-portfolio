@@ -1,11 +1,11 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
@@ -1775,6 +1775,7 @@ class _UploadProjectDialogState extends State<UploadProjectDialog> {
   final _description = TextEditingController();
   final _stack = TextEditingController(text: 'Flutter, Firebase');
   PlatformFile? _file;
+  Uint8List? _fileBytes;
   bool _picking = false;
   String? _fileError;
 
@@ -1792,28 +1793,39 @@ class _UploadProjectDialogState extends State<UploadProjectDialog> {
       _fileError = null;
     });
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: _allowedTypes.keys.toList(),
-        withData: true,
       );
-      if (result == null || result.files.isEmpty) return;
-      final file = result.files.single;
-      if (file.size > 50 * 1024 * 1024) {
-        setState(() => _fileError = 'Choose a file smaller than 50 MB.');
-        return;
-      }
-      if (file.bytes == null) {
+      if (!mounted) return;
+      if (file == null) return;
+      final fileSize = await file.length();
+      if (!mounted) return;
+      if (fileSize == null) {
         setState(
-          () => _fileError =
-              'The selected file could not be read. Please try another file.',
+          () => _fileError = 'Could not determine the selected file size. Please try another file.',
         );
         return;
       }
-      setState(() => _file = file);
-    } on PlatformException catch (error) {
+      if (fileSize > 50 * 1024 * 1024) {
+        setState(() => _fileError = 'Choose a file smaller than 50 MB.');
+        return;
+      }
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      if (bytes.length > 50 * 1024 * 1024) {
+        setState(() => _fileError = 'Choose a file smaller than 50 MB.');
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        _file = file;
+        _fileBytes = bytes;
+      });
+    } catch (error) {
+      if (!mounted) return;
       setState(
-        () => _fileError = error.message ?? 'Could not open the file picker.',
+        () => _fileError = 'Could not open or read the selected file: $error',
       );
     } finally {
       if (mounted) setState(() => _picking = false);
@@ -1823,7 +1835,8 @@ class _UploadProjectDialogState extends State<UploadProjectDialog> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     final file = _file;
-    if (file == null || file.bytes == null) {
+    final bytes = _fileBytes;
+    if (file == null || bytes == null) {
       setState(() => _fileError = 'Select an image or video first.');
       return;
     }
@@ -1841,7 +1854,7 @@ class _UploadProjectDialogState extends State<UploadProjectDialog> {
           .map((item) => item.trim())
           .where((item) => item.isNotEmpty)
           .toList(),
-      bytes: file.bytes!,
+      bytes: bytes,
       fileName: file.name,
       contentType: contentType,
       mediaType: contentType.startsWith('video/') ? 'video' : 'image',

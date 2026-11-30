@@ -32,7 +32,7 @@ void main() {
       const MaterialApp(home: Scaffold(body: UploadProjectDialog())),
     );
 
-    expect(find.text('Browse image or video'), findsOneWidget);
-    expect(find.textContaining('including internal storage'), findsOneWidget);
+    expect(find.text('Browse an image or video'), findsOneWidget);
+    expect(find.textContaining('from this device'), findsOneWidget);
   });
 }
