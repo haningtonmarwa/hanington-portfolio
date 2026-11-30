@@ -68,6 +68,8 @@ app.*.map.json
 .widget_preview/
 # Local Firebase config
 .firebaserc
+# admin upload setup guid
+.ADMIN_UPLOAD_SETUP.md
 
 # Flutter metadata
 .metadata
