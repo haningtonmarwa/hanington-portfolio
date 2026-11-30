@@ -1905,12 +1905,13 @@ class _UploadProjectDialogState extends State<UploadProjectDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.attach_file),
-                    label: Text(_file?.name ?? 'Choose image or video'),
+                    label: Text(_file?.name ?? 'Browse an image or video'),
                   ),
                 ),
                 const Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
+                    'Choose an image or video from this device. '
                     'JPG, PNG, WebP, GIF, MP4, WebM or MOV · max 50 MB',
                     style: TextStyle(color: _muted, fontSize: 12),
                   ),

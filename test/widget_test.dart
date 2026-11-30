@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:most_portfolio/main.dart';
 
 void main() {
-  testWidgets('shows portfolio sections before Firebase is configured', (tester) async {
+  testWidgets('shows portfolio sections before Firebase is configured', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(800, 1000);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const PortfolioApp(firebaseReady: false));
@@ -21,5 +23,16 @@ void main() {
     );
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('offers selecting portfolio media from device storage', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: UploadProjectDialog())),
+    );
+
+    expect(find.text('Browse image or video'), findsOneWidget);
+    expect(find.textContaining('including internal storage'), findsOneWidget);
   });
 }
